@@ -7,6 +7,7 @@ authors:
     given-names: Dylan
 version: 1.0.0
 date-released: 2026-12-24
+url: "https://hexagonmath.org/2612.07355"
 license: MIT
 abstract: >-
   A paper with a proof of two conjectures of C. Jones and A. Potechin on inner product polynomials of

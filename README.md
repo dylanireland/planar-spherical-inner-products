@@ -2,7 +2,7 @@
 
 By Dylan Ireland, December 2026. Not peer reviewed. Corrections are welcome: please open an issue.
 
-<!-- paper: add the Hexagon link here -->
+The paper is on Hexagon: [hexagon:2612.07355](https://hexagonmath.org/2612.07355).
 
 In a paper presented at the conference ITCS 2022, Chris Jones and Aaron Potechin conjectured that a certain
 average over random directions can be found, in spaces of many dimensions, by counting how a network can
