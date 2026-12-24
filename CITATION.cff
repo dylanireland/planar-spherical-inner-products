@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Planar graphs and spherical inner product polynomials: proof of a conjecture of Jones and Potechin"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  A paper with a proof of two conjectures of C. Jones and A. Potechin on inner product polynomials of
+  random unit vectors, for all pairs of graphs whose union has no K5 minor, and two programs that test the
+  statements on small cases with exact arithmetic. Not peer reviewed. The programs are under the MIT
+  License. The paper, the explanatory text and the data are under the Creative Commons Attribution 4.0
+  International License (CC BY 4.0).
+keywords:
+  - inner product polynomials
+  - spherical harmonics
+  - planar graphs
+  - circuit decomposition

@@ -1,0 +1,726 @@
+% Planar graphs and spherical inner product polynomials. Dylan Ireland, December 2026.
+% One file: the figure is TikZ and the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Planar graphs and spherical inner product polynomials: proof of a conjecture of Jones and Potechin}, pdfauthor={Dylan Ireland}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PM}{\mathcal{PM}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\setlength{\emergencystretch}{2em}
+
+% Edges of G are solid, edges of H are dashed.
+\tikzset{
+  dot/.style={circle, draw, fill=black, inner sep=0pt, minimum size=1.6mm},
+  inG/.style={thick},
+  inH/.style={thick, dashed}
+}
+
+\title[Planar graphs and spherical inner product polynomials]{Planar graphs and spherical inner product polynomials: proof of a conjecture of Jones and Potechin}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{05C70, 05C10, 05C45, 33C55}
+\keywords{inner product polynomials, spherical harmonics, planar graph, Eulerian graph, circuit decomposition, forbidden transitions}
+
+\begin{document}
+
+\begin{abstract}
+Attach independent uniform random unit vectors in $\mathbb{R}^n$ to the vertices of a multigraph $G$ without loops, and
+multiply the inner products along the edges. The harmonic part of this polynomial, taken in the vector of every
+vertex, is a polynomial $p_G$ introduced by Jones and Potechin. For graphs $G$ and $H$ with few edges and planar union they
+conjectured the asymptotic value of the mean of $p_Gp_H$ for large $n$. Up to the factor $n^{-|E(G)|-|E(H)|}$ it is the sum of $n^c$ over all
+partitions of the edges of $G\cup H$ into $c$ circuits that have one edge of $G$ and one edge of $H$ at each of their
+vertices, and it is zero if there is no such partition. We prove this, with an explicit error term and for all graphs $G\cup H$ without a
+$K_5$ minor. If there is no such partition, then theorems of Fleischner and Frank (for planar graphs) and of Fan and
+Zhang (for graphs without a $K_5$ minor) give an edge cut in which more than half of the edges belong to the same one of the
+two graphs and meet in one vertex. Averaging over the vectors on the side of the cut that does not contain this vertex gives zero, in every
+dimension. We then expand the exact formula of Jones and Potechin as a sum over partitions of the edge set in which every part
+contributes at most order $n$, and show that a part contributes nothing if its edges cannot be divided into circuits as
+above. The theorems on circuits also prove a second, purely combinatorial conjecture of Jones and Potechin. The abstract of
+their paper says without a condition on $n$ that the mean should be nonnegative for planar $G\cup H$. This fails in dimension three
+by a known example. In dimensions two and four it holds for all graphs.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The polynomials and the conjecture}
+
+Let $V$ be a finite set, let $n\ge2$, and let $\omega_v$, for $v\in V$, be independent uniform random unit vectors in $\R^n$. For
+a multigraph $G$ with vertex set $V$ and without loops, multiply the inner products $\langle\omega_u,\omega_v\rangle$ over
+all edges $uv$ of $G$, with one factor for each of several parallel edges. As a function of a single vector $\omega_v$ the product is a
+homogeneous polynomial, and its degree is the degree $d_G(v)$ of $v$ in $G$. Jones and Potechin \cite{JP} replace it, for
+every vertex $v$, by its harmonic part. This gives a polynomial $p_G$ in the coordinates of the vectors, which can again be written
+in terms of inner products (Section~\ref{sec:formula} has the precise definition). If $G$ consists of $k$ parallel edges between
+two vertices $u$ and $v$, then $p_G$ is a multiple of the Gegenbauer polynomial of degree $k$ in
+$\langle\omega_u,\omega_v\rangle$. Jones and Potechin propose the $p_G$ as a substitute for a Fourier basis for functions of the
+inner products, for example in the analysis of the sum-of-squares hierarchy at low degree \cite[Section 1.4]{JP}. The basis is nearly
+orthogonal. In particular the mean $\E[p_Gp_H]$ is zero unless $d_G(v)=d_H(v)$ for all $v$ \cite[Lemma 3.14]{JP}.
+
+To describe $\E[p_Gp_H]$ in general, let $G\cup H$ be the multigraph with all edges of $G$ and all edges of $H$. An edge of $G$ and
+an edge of $H$ with the same ends count as two parallel edges. Every edge has two \emph{ends}, one at each of its two vertices,
+and we speak of $G$-edges, $H$-edges, $G$-ends and $H$-ends. Let $\PM(G,H)$ be the set of all choices $M$ of a perfect
+matching between the $G$-ends and the $H$-ends at every vertex. It is empty if $d_G(v)\ne d_H(v)$ for some $v$. We walk through
+$G\cup H$ by going along an edge from one end to the other and then from this end to its partner in $M$. In this way $M$ divides the edges of
+$G\cup H$ into closed walks, the \emph{cycles} of $M$. Let $c(M)$ be their number. We call $M$ \emph{simple} if no
+cycle of $M$ visits a vertex twice.
+
+\begin{conjecture}[Jones and Potechin {\cite[Conjecture 3.21]{JP}}]\label{conj:main}
+Let $G$ and $H$ be multigraphs without loops such that $G\cup H$ is planar and $|E(G)|,|E(H)|\le o(\log n/\log\log n)$. Then
+\[
+  \E[p_Gp_H]=\frac{1}{n^{|E(G)|+|E(H)|}}\Bigl(\sum_{\text{simple }M\in\PM(G,H)}n^{c(M)}\Bigr)(1\pm o(1)).
+\]
+If there is no simple $M\in\PM(G,H)$, then the mean is zero.
+\end{conjecture}
+
+The conjecture is repeated in the thesis of Jones \cite[Conjecture 5.49 and Section 5.6]{Jones}. We prove it for a larger class of graphs
+and with an explicit error term.
+
+\begin{theorem}\label{thm:main}
+Let $n\ge2$, and let $G$ and $H$ be multigraphs on $V$ without loops such that $G\cup H$ has no $K_5$ minor. This
+includes all pairs with $G\cup H$ planar.
+\begin{enumerate}
+\item[(a)] If $\PM(G,H)$ has no simple element, then $\E[p_Gp_H]=0$.
+\item[(b)] If $\PM(G,H)$ has a simple element, then $G$ and $H$ have the same number $m$ of edges. If $m\ge1$ and $n\ge4m$, then
+\[
+  \E[p_Gp_H]=\frac{1}{n^{2m}}\Bigl(\sum_{\text{simple }M\in\PM(G,H)}n^{c(M)}\Bigr)(1+\delta),
+\]
+where the number $\delta$ depends on $G$, $H$ and $n$ and satisfies $|\delta|\le(16m^3)^m/n$.
+\end{enumerate}
+\end{theorem}
+
+For $m=0$ the formula in (b) holds with $\delta=0$, because both sides are $1$.
+If $m=o(\log n/\log\log n)$, then $(16m^3)^m=n^{o(1)}$. So (b) implies Conjecture~\ref{conj:main} with an error of order
+$n^{-1+o(1)}$, and the error still tends to zero if $m\le c\log n/\log\log n$ with a constant $c<1/3$. In (a) there is no
+condition on the number of edges or on the dimension. If both graphs have at most $m\ge1$ edges, then the theorem gives
+$\E[p_Gp_H]\ge0$ for all $n\ge(16m^3)^m$.
+
+Some condition on $G\cup H$ is needed. If $G$ and $H$ are two cycles of length five whose union is $K_5$, then there is no simple $M$, but
+\[
+  \E[p_Gp_H]=\frac{-8(n-1)(n-2)(n-4)}{n^8(n+2)^4}
+\]
+\cite[Section 3.1 and Appendix C]{JP}. Jones and Potechin give two more examples with a negative mean, both with a $K_5$
+minor, and they write that they do not know a similar example based on $K_{3,3}$. These two pairs have no simple $M$ either. By Theorem~\ref{thm:main}(a) the union of a pair
+with a nonzero mean and without a simple $M$ always has a $K_5$ minor.
+A $K_5$ minor is not always an obstacle: part (b) also holds if $G\cup H$ is bipartite and $d_G(v)=d_H(v)$ for all $v$, and then there is always a simple $M$ (Section~\ref{sec:bipartite}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}[shift={(0,-0.9)}]
+    \node[dot] (a) at (0,0) {};
+    \node[dot] (b) at (2.6,0) {};
+    \node[dot] (c) at (1.3,2.2) {};
+    \node[dot] (o) at (1.3,0.8) {};
+    \draw[inG] (a) -- (b);
+    \draw[inH] (a) to[bend right=25] (b);
+    \draw[inG] (b) -- (c);
+    \draw[inH] (c) -- (a);
+    \draw[inG] (o) -- (a);
+    \draw[inH] (o) -- (b);
+    \draw[inG] (c) to[bend right=20] (o);
+    \draw[inH] (c) to[bend left=20] (o);
+    \node at (1.3,-0.9) {(1)};
+  \end{scope}
+  \begin{scope}[shift={(5.3,0)}]
+    \node[dot,label=above:$v$] (v) at (0,0) {};
+    \node[dot] (p) at (-1.3,0.9) {};
+    \node[dot] (q) at (-1.3,-0.9) {};
+    \node[dot] (r) at (1.3,0.9) {};
+    \node[dot] (s) at (1.3,-0.9) {};
+    \draw[inG] (v) -- (p);
+    \draw[inG] (v) -- (q);
+    \draw[inH] (p) -- (q);
+    \draw[inH] (v) -- (r);
+    \draw[inH] (v) -- (s);
+    \draw[inG] (r) -- (s);
+    \node at (0,-1.8) {(2)};
+  \end{scope}
+  \begin{scope}[shift={(9.2,0)}]
+    \node[dot] (k0) at (90:1.25) {};
+    \node[dot] (k1) at (162:1.25) {};
+    \node[dot] (k2) at (234:1.25) {};
+    \node[dot] (k3) at (306:1.25) {};
+    \node[dot] (k4) at (18:1.25) {};
+    \draw[inG] (k0) -- (k1) -- (k2) -- (k3) -- (k4) -- (k0);
+    \draw[inH] (k0) -- (k2) -- (k4) -- (k1) -- (k3) -- (k0);
+    \node at (0,-1.8) {(3)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Edges of $G$ are solid and edges of $H$ are dashed. (1)~Two cycles of length four with planar union. There are two simple $M$,
+with two and with three cycles, and the mean is negative for $n=3$. (2)~An example of Jones and Potechin. The two solid edges at $v$ form an edge cut,
+so the mean is zero in every dimension. (3)~$K_5$ as the union of two cycles of length five, also from \cite{JP}. There is no simple $M$, but the mean is negative for all $n\ge5$.}
+\label{fig:three}
+\end{figure}
+
+\subsection{The second conjecture}
+
+As a step towards Conjecture~\ref{conj:main}, Jones and Potechin study the case in which all degrees in $G$ and in $H$ are at most two. They
+attach an integer $s_M$ to every $M\in\PM(G,H)$. It is the leading coefficient of the contribution of $M$ to
+the mean in a certain arrangement of the terms, and it is defined as a signed count of sets of vertices (Section~\ref{sec:second}).
+
+\begin{conjecture}[Jones and Potechin {\cite[Conjecture 3.36]{JP}}]\label{conj:second}
+Let $G\cup H$ be planar, with all degrees in $G$ and in $H$ at most two, and let $M\in\PM(G,H)$. If $s_M\ne0$, then there is a
+simple $M'\in\PM(G,H)$ with $c(M')\ge c(M)$.
+\end{conjecture}
+
+Jones and Potechin do not repeat the condition on the degrees in the conjecture itself. They assume it in the part of their paper where $s_M$ is defined. In \cite{Jones} this is
+Conjecture 5.64. The condition cannot be left out. Let $G$ have the edges $01$, $02$, $03$, $45$, and let $H$ have the edges $12$, $03$, $04$, $05$. Then $G\cup H$ is planar. For every $M\in\PM(G,H)$ the walk
+along $01$, $12$ and $02$ leaves the vertex $0$ with a $G$-edge and comes back with a $G$-edge, so it is not closed there, and the cycle visits $0$ again. So there is no simple $M$. The sets that are counted in $s_M$ consist of vertices with degree two in both
+graphs \cite[Definitions 3.26, 3.32 and 3.35]{JP}. Here no vertex is of this kind, so only the empty set counts, and $s_M=1$ for every $M$.
+
+The following theorem contains Conjecture~\ref{conj:second}.
+
+\begin{theorem}\label{thm:second}
+Let $G$ and $H$ be multigraphs without loops and with all degrees at most two, such that $G\cup H$ has no $K_5$ minor. If
+$M\in\PM(G,H)$ and $s_M\ne0$, then there is a simple $M'\in\PM(G,H)$ with $c(M')\ge c(M)$. One can choose $M'$ such that every
+cycle of $M'$ consists of edges of a single cycle of $M$.
+\end{theorem}
+
+\subsection{Earlier results}
+
+Jones and Potechin proved an exact formula for $\E[p_Gp_H]$ as a sum over matchings \cite[Lemma 3.17]{JP}, on which this paper is based, and an
+upper bound of the expected form in which all $M\in\PM(G,H)$ are counted and not only the simple ones \cite[Corollary 3.19]{JP}. For the products of the inner products themselves, without harmonic parts,
+the mean is an explicit factor times the value at $n$ of the circuit partition polynomial of the graph. This is due to Moore and Russell \cite{MR}. Jones and Potechin also
+found a local cancellation rule \cite[Lemma 3.23]{JP}. It shows that the mean is zero if $G\cup H$ has a cut vertex $v$ such that some component of
+$(G\cup H)-v$ is joined to $v$ by different numbers of $G$-edges and $H$-edges \cite[Corollary 3.24]{JP}, as in Figure~\ref{fig:three}(2).
+Proposition~\ref{prop:blocked} below generalizes this statement.
+
+The abstract of \cite{JP} says, without a condition on $n$, that the mean is conjectured to be nonnegative whenever $G\cup H$ is planar. In this form
+the statement fails in dimension three. For the pair in Figure~\ref{fig:three}(1) one has
+\begin{equation}\label{eq:kfour}
+  \E[p_Gp_H]=\frac{(n-1)(n-2)(n^2-12)}{n^6(n+2)^3},
+\end{equation}
+which is zero for $n=2$, equal to $-2/30375$ for $n=3$ and positive for all $n\ge4$. This example was posted on the site Left to Solve on 29 November 2026, with the value for $n=3$
+and a formal proof in Lean that it is negative, and a formula equivalent to \eqref{eq:kfour} was given in the discussion there by the user dnsll0507 on 30 November \cite{LTS}. The site notes that the example does not settle
+the asymptotic statement, Conjecture~\ref{conj:main}. In dimensions two and four the mean is never negative, whether $G\cup H$ is planar or not (Proposition~\ref{prop:small}).
+
+\subsection{The proof}
+
+The proof has three steps. A simple $M$ is the same thing as a partition of the edges of $G\cup H$ into circuits that have one $G$-edge and one
+$H$-edge at each of their vertices. Suppose that there is none. By a theorem of Fleischner and Frank for planar graphs, and of Fan and Zhang
+for graphs without a $K_5$ minor, there is then an edge cut in which more than half of the edges are, say, $G$-edges at the same
+vertex $v$. The average over the vectors on the side of the cut that does not contain $v$ is a combination of pairings of the cut edges. Every
+pairing contains a pair of two $G$-edges at $v$, and since a harmonic polynomial corresponds to a tensor without trace, every pairing
+contributes zero (Section~\ref{sec:cuts}). In the second step we write the weight of a matching at a vertex as a sum over partitions of its pairs into blocks, such that
+a block of $k$ pairs has a weight of order $n^{1-k}$. This turns the exact formula into a sum over partitions of the edge set in
+which every part contributes at most order $n$ (Section~\ref{sec:expansion}). In the third step it follows from the first one, by induction, that a part contributes zero
+if its edges cannot be divided into circuits as above. So the largest contributions come from the partitions into as many circuits as
+possible. The maximum principle in the variable $1/n$, for complex $n$, makes the error uniform (Section~\ref{sec:proof}).
+
+\section{The formula of Jones and Potechin}\label{sec:formula}
+
+\subsection{Harmonic parts}
+
+Let $\Delta$ be the Laplace operator on $\R^n$. Every homogeneous polynomial $f$ of degree $d$ on $\R^n$ can be written in exactly one
+way as $f=f^\circ+|x|^2f_1$, where $f^\circ$ and $f_1$ are homogeneous of degrees $d$ and $d-2$ (with $f_1=0$ if $d<2$) and
+$\Delta f^\circ=0$. We call $f^\circ$ the \emph{harmonic part} of $f$. On the unit sphere a homogeneous harmonic polynomial of degree $d$ is
+orthogonal to all polynomials of smaller degree. For both facts see \cite[Chapter 1]{DX}.
+
+For vectors $a_1,\dots,a_d$ let $h(x;a_1,\dots,a_d)$ be the harmonic part of the polynomial $x\mapsto\prod_i\langle x,a_i\rangle$. It is linear in each
+$a_i$ and symmetric in $a_1,\dots,a_d$. Let $\eps_1,\dots,\eps_n$ be the standard basis of $\R^n$. For $d\ge2$ we have
+\begin{equation}\label{eq:trace}
+  \sum_{i=1}^nh(x;\eps_i,\eps_i,a_3,\dots,a_d)=0,
+\end{equation}
+because $\sum_i\langle x,\eps_i\rangle^2\prod_{j\ge3}\langle x,a_j\rangle=|x|^2\prod_{j\ge3}\langle x,a_j\rangle$, and the harmonic
+part of this polynomial is zero.
+
+The polynomial of a multigraph $G$ on $V$ without loops is
+\begin{equation}\label{eq:pG}
+  p_G=\sum_{\sigma:E(G)\to\{1,\dots,n\}}\ \prod_{v\in V}h\bigl(\omega_v;(\eps_{\sigma(e)})_{e\in E_G(v)}\bigr),
+\end{equation}
+where $E_G(v)$ is the set of all edges of $G$ at $v$ (and $h=1$ if this set is empty). Without the passage to harmonic parts the sum is equal to $\prod_{uv\in E(G)}\langle\omega_u,\omega_v\rangle$. This
+is Definition 3.9 of \cite{JP}, because the spherical harmonic $s_\alpha$ used there is the harmonic part of the monomial $x^\alpha$. For $n=2$ we take their
+second description of $s_\alpha$ \cite[Fact 3.1]{JP}, because the first one, with derivatives of $|x|^{2-n}$, gives zero.
+
+\subsection{The mean at one vertex}
+
+For $d\ge0$ and $0\le g\le d/2$ let
+\[
+  [n]_d=n(n+2)\cdots(n+2d-2),\qquad t(d,g)=\prod_{j=1}^g\frac{-2j}{n+2d-2-2j},
+\]
+with $[n]_0=1$ and $t(d,0)=1$. All denominators are positive for $n\ge2$, since $2j\le d$.
+
+\begin{lemma}\label{lem:local}
+Let $\omega$ be a uniform random unit vector in $\R^n$, $n\ge2$, let $d\ge1$, and let $a_1,\dots,a_d$ and $b_1,\dots,b_d$ be vectors in $\R^n$. Then
+\begin{equation}\label{eq:local}
+  \E\bigl[h(\omega;a_1,\dots,a_d)\,h(\omega;b_1,\dots,b_d)\bigr]=\frac{1}{[n]_d}\sum_\mu t(d,g(\mu))\prod_{\{x,y\}\in\mu}\langle x,y\rangle.
+\end{equation}
+Here $\mu$ runs over the perfect matchings of the set of the $2d$ symbols $a_1,\dots,a_d$ and $b_1,\dots,b_d$, and $g(\mu)$ is the number of pairs in $\mu$ that consist
+of two of the $a_i$. This is also the number of pairs that consist of two of the $b_i$.
+\end{lemma}
+
+\begin{proof}
+Both sides are linear in each of the $2d$ vectors, symmetric in $a_1,\dots,a_d$ and symmetric in $b_1,\dots,b_d$. By polarization we may assume
+that $a_1=\dots=a_d=a$ and $b_1=\dots=b_d=b$. Let $\beta(a,b)$ be the left side in this case. It is a polynomial, homogeneous of degree $d$ in $a$ and in
+$b$, and it does not change if we apply the same orthogonal map to $a$ and $b$. Hence
+\[
+  \beta(a,b)=\sum_{0\le g\le d/2}c_g\,\langle a,b\rangle^{d-2g}|a|^{2g}|b|^{2g}
+\]
+with real numbers $c_g$. By \eqref{eq:trace} the Laplace operator in the variable $a$ maps $h(x;a,\dots,a)$ to
+$d(d-1)\sum_ih(x;\eps_i,\eps_i,a,\dots,a)=0$. So $\beta$ is harmonic in $a$. Since
+\begin{align*}
+  \Delta_a\bigl(\langle a,b\rangle^s|a|^{2g}\bigr)={}&s(s-1)\langle a,b\rangle^{s-2}|a|^{2g}|b|^2\\
+  &+2g(n+2s+2g-2)\langle a,b\rangle^s|a|^{2g-2},
+\end{align*}
+and since $\langle a,b\rangle$, $|a|^2$ and $|b|^2$ are algebraically independent for $n\ge2$, this means that
+\[
+  2g(n+2d-2-2g)\,c_g=-(d-2g+2)(d-2g+1)\,c_{g-1}\qquad(1\le g\le d/2).
+\]
+The right side of \eqref{eq:local} has the same form. There are
+\[
+  N(d,g)=\frac{(d!)^2}{(d-2g)!\,(g!)^2\,4^g}
+\]
+matchings with $g(\mu)=g$, so its coefficients are $N(d,g)\,t(d,g)/[n]_d$. They satisfy the same recursion, because
+\[
+  \frac{N(d,g)}{N(d,g-1)}=\frac{(d-2g+2)(d-2g+1)}{4g^2},\quad\frac{t(d,g)}{t(d,g-1)}=\frac{-2g}{n+2d-2-2g}.
+\]
+It remains to compare the coefficients for $g=0$. Both sides extend to complex vectors $a$, with the inner product extended as a bilinear form. We choose
+$a=w_1+iw_2$ with orthonormal vectors $w_1,w_2\in\R^n$ and a vector $b\in\R^n$ with $\langle a,b\rangle\ne0$. Then
+$\langle a,a\rangle=0$, so $\langle x,a\rangle^d$ is harmonic and equal to $h(x;a,\dots,a)$. On the unit sphere $h(\omega;b,\dots,b)$
+differs from $\langle\omega,b\rangle^d$ by a polynomial of smaller degree, and $\langle\omega,a\rangle^d$ is orthogonal to such polynomials. Therefore
+\[
+  c_0\langle a,b\rangle^d=\beta(a,b)=\E\bigl[\langle\omega,a\rangle^d\langle\omega,b\rangle^d\bigr]=\frac{d!}{[n]_d}\langle a,b\rangle^d.
+\]
+The last step is the formula $\E\prod_{i=1}^{2d}\langle\omega,x_i\rangle=[n]_d^{-1}\sum_\mu\prod_{\{x,y\}\in\mu}\langle x,y\rangle$ for the moments of
+$\omega$ \cite[Lemma 3.6]{JP}, where $\mu$ runs over the perfect matchings of $x_1,\dots,x_{2d}$: a matching with a pair of two vectors $a$ contributes zero, and $d!$ matchings are left.
+So $c_0=d!/[n]_d=N(d,0)\,t(d,0)/[n]_d$.
+\end{proof}
+
+\subsection{The mean of the product}
+
+We call the pair $(G,H)$ \emph{balanced} if $d_G(v)=d_H(v)$ for all $v\in V$, and then write $d(v)$ for this number. For a balanced pair let $\PM(G\cup H)$ be
+the set of all choices $M$ of a perfect matching of the $2d(v)$ ends at every vertex $v$. The cycles of $M$ and their number $c(M)$ are defined as before. Let
+$g_M(v)$ be the number of pairs at $v$ that consist of two $G$-ends. It is equal to the number of pairs at $v$ that consist of two $H$-ends. The elements
+of $\PM(G,H)$ are those $M\in\PM(G\cup H)$ with $g_M(v)=0$ for all $v$. Let
+\begin{equation}\label{eq:Z}
+  Z_{G,H}(n)=\sum_{M\in\PM(G\cup H)}n^{c(M)}\prod_{v\in V}t(d(v),g_M(v)).
+\end{equation}
+
+\begin{lemma}[{\cite[Lemmas 3.14 and 3.17]{JP}}]\label{lem:formula}
+Let $n\ge2$. If $(G,H)$ is not balanced, then $\E[p_Gp_H]=0$. If it is balanced, then
+\[
+  \E[p_Gp_H]=Z_{G,H}(n)\prod_{v\in V}\frac{1}{[n]_{d(v)}}.
+\]
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:pG} and the independence of the vectors we have
+\begin{equation}\label{eq:labels}
+  \E[p_Gp_H]=\sum_{\sigma:E(G\cup H)\to\{1,\dots,n\}}\ \prod_{v\in V}A_v(\sigma),
+\end{equation}
+where
+\[
+  A_v(\sigma)=\E\bigl[h\bigl(\omega_v;(\eps_{\sigma(e)})_{e\in E_G(v)}\bigr)\,h\bigl(\omega_v;(\eps_{\sigma(e)})_{e\in E_H(v)}\bigr)\bigr].
+\]
+If $d_G(v)\ne d_H(v)$, then $A_v=0$, because
+homogeneous harmonic polynomials of different degrees are orthogonal on the sphere. If the pair is balanced, we use Lemma~\ref{lem:local} for every $A_v$. The product of the
+inner products $\langle\eps_{\sigma(e)},\eps_{\sigma(e')}\rangle$ over all pairs of some $M\in\PM(G\cup H)$ is one if $\sigma$ is constant on every
+cycle of $M$, and zero otherwise. So $M$ occurs with the factor $n^{c(M)}$.
+\end{proof}
+
+By \eqref{eq:Z} the function $Z_{G,H}$ is a rational function of $n$, and from now on we often treat $n$ as a variable.
+
+\section{Circuits and cuts}\label{sec:cuts}
+
+A \emph{circuit} is a connected multigraph in which all degrees are two. Two parallel edges form a circuit. We call a circuit in $G\cup H$ \emph{alternating} if at
+each of its vertices one of its two edges belongs to $G$ and the other one to $H$. A balanced pair $(G,H)$ is \emph{decomposable} if the edge set of $G\cup H$ can
+be divided into the edge sets of alternating circuits.
+
+\begin{lemma}\label{lem:simple}
+Let $(G,H)$ be balanced. The simple $M\in\PM(G,H)$ correspond one to one to the partitions of the edge set of $G\cup H$ into alternating circuits, and $c(M)$ is the number of
+circuits.
+\end{lemma}
+
+\begin{proof}
+If $M\in\PM(G,H)$ is simple, then the edges of each of its cycles form a circuit, since there are no loops and no vertex is visited twice. The circuit is alternating, since $M$ joins
+$G$-ends with $H$-ends. Conversely, let a partition into alternating circuits be given. At every vertex $v$ we join each $G$-end with the $H$-end at $v$ of the same circuit. This gives
+an $M\in\PM(G,H)$ whose cycles are the given circuits, so $M$ is simple. The two constructions are inverse to each other.
+\end{proof}
+
+For $X\subset V$ let $\partial X$ be the set of all edges of $G\cup H$ with exactly one end in $X$. We call a balanced pair $(G,H)$ \emph{blocked} if there are a set
+$X\subset V$, a vertex $v$ and a set $P$, which is either the set of all $G$-edges at $v$ or the set of all $H$-edges at $v$, such that
+\[
+  |P\cap\partial X|>\tfrac12|\partial X|.
+\]
+Since $\partial X=\partial(V\setminus X)$, we can always assume that $v\in X$. A decomposable pair is not blocked: an alternating circuit that contains an edge of
+$P\cap\partial X$ contains no other edge of $P$, but it contains at least two edges of $\partial X$. The following theorem gives the converse for graphs without a $K_5$ minor.
+
+\begin{theorem}[Fleischner and Frank {\cite[Theorem 2.1]{FF}}; Fan and Zhang {\cite[Theorem 1.1]{FZ}}]\label{thm:FF}
+Let $\Gamma$ be a multigraph without loops in which all degrees are even. For every vertex let the edges at this vertex be divided into disjoint parts, such that
+\[
+  |P\cap\partial X|\le\tfrac12|\partial X|
+\]
+for every set $X$ of vertices and every part $P$ at every vertex. If $\Gamma$ is planar, or more generally has no $K_5$ minor, then the edge set of $\Gamma$ can be divided into
+circuits such that no circuit contains two edges of the same part.
+\end{theorem}
+
+Fleischner and Frank proved this for planar graphs, and Fan and Zhang for graphs without a $K_5$ minor. Both statements are quoted in this form, for multigraphs, in
+\cite[Section 4.1]{CFS}. If $\Gamma$ is not connected, one applies them to every component. If all parts have at most two edges, as in Section~\ref{sec:second}, then the planar case is an older theorem of Fleischner, see \cite[Theorem 1.4]{FF}. The pair in
+Figure~\ref{fig:three}(3) is neither blocked nor decomposable. It is also the standard example which shows that Theorem~\ref{thm:FF} needs a condition on $\Gamma$, see \cite[Section 4.1]{CFS}.
+
+Parallel edges make no difference in Theorem~\ref{thm:FF}: we can divide every edge by a new vertex and put the two edges at each new vertex into two different parts. This creates no $K_5$ minor and keeps a planar
+graph planar. If both ends of an old edge are on one side of a cut and the new vertex is on the other side, then the cut gains two edges, and at most one of them belongs to a given part at an old
+vertex. So the assumption stays true for the parts at the old vertices. It is true for the parts at the new vertices, which have one edge each, because a nonempty cut has at least two edges when all degrees are even.
+
+In the following lemma the two parts at a vertex are the set of its $G$-edges and the set of its $H$-edges. For planar $2$-connected graphs with all degrees two or four, Fleischner and Frank already used Fleischner's older theorem in this way:
+they color the edges red and blue, with as many red as blue edges at every vertex, and get circuits with alternating colors \cite[p.~247]{FF}.
+
+\begin{lemma}\label{lem:decomposable}
+Let $(G,H)$ be balanced, and let $G\cup H$ have no $K_5$ minor. If $(G,H)$ is not blocked, then it is decomposable.
+\end{lemma}
+
+\begin{proof}
+We apply Theorem~\ref{thm:FF} to $G\cup H$. The parts at a vertex $v$ are the set of all $G$-edges at $v$ and the set of all $H$-edges at $v$. A circuit through $v$ has two edges at $v$ and
+contains at most one edge of each part, so it has one $G$-edge and one $H$-edge at $v$.
+\end{proof}
+
+\begin{proposition}\label{prop:blocked}
+If a balanced pair $(G,H)$ is blocked, then $\E[p_Gp_H]=0$ for every $n\ge2$. So $Z_{G,H}$ is the zero function. Here $G\cup H$ may be any multigraph without loops.
+\end{proposition}
+
+\begin{proof}
+Let $X$, $v\in X$ and $P$ be as in the definition of a blocked pair. We assume that $P$ is the set of all $G$-edges at $v$. The other case is the same with $G$ and $H$ exchanged. Let
+$T=\partial X$, let $Y=V\setminus X$, and let $E_X$ and $E_Y$ be the sets of all edges with both ends in $X$ and with both ends in $Y$. We divide the labels in \eqref{eq:labels} into the labels $\tau$ of the edges in $T$, the labels
+$\rho$ of the edges in $E_X$ and the labels $\rho'$ of the edges in $E_Y$, and get
+\[
+  \E[p_Gp_H]=\sum_\tau\Bigl(\sum_\rho\prod_{u\in X}A_u(\tau,\rho)\Bigr)R(\tau),\quad R(\tau)=\sum_{\rho'}\prod_{u\in Y}A_u(\tau,\rho').
+\]
+By Lemma~\ref{lem:local} every $A_u$ with $u\in Y$ is a linear combination of terms that belong to the perfect matchings of the edges at $u$. The term of a matching is one if the two edges of every pair have the
+same label, and zero otherwise. Fix a matching for every $u\in Y$. If we follow the edges and these matchings through $Y$, then the edges of $T$ are joined in pairs, and there may be closed walks
+in $Y$. The sum over $\rho'$ gives a power of $n$ if the labels of any two joined edges of $T$ agree, and zero otherwise. Hence
+\[
+  R(\tau)=\sum_\pi r_\pi\prod_{\{e,e'\}\in\pi}[\tau(e)=\tau(e')],
+\]
+where $\pi$ runs over the perfect matchings of $T$, the $r_\pi$ are numbers that do not depend on $\tau$, and $[\,\cdot\,]$ is one if the statement in the brackets is true and zero if not. More than half of the edges of $T$ belong to
+$P$, so every $\pi$ contains a pair $\{e,e'\}$ with $e,e'\in P$. Consider the contribution of one $\pi$ to the mean. The edges $e$ and $e'$ are $G$-edges at $v$, and their other
+ends are in $Y$. So in the factor that belongs to $X$ their common label $i=\tau(e)=\tau(e')$ occurs only in $A_v$, and there only in the term $h(\omega_v;\eps_i,\eps_i,\dots)$. By
+\eqref{eq:trace} the sum over $i$ is zero. So every $\pi$ contributes zero, and the mean is zero. By Lemma~\ref{lem:formula} the rational function $Z_{G,H}$ vanishes at all integers $n\ge2$, so it is zero.
+\end{proof}
+
+\section{Sums over partitions of the edge set}\label{sec:expansion}
+
+\subsection{The weights at a vertex}
+
+Consider a matching of the ends at some vertex, and suppose that it has $s$ pairs of a $G$-end and an $H$-end, $g$ pairs of two $G$-ends and $g$ pairs of two $H$-ends. In \eqref{eq:Z} it has the
+weight $t(s+2g,g)$. We write this weight as a sum over partitions. A set of pairs is \emph{balanced} if it contains as many pairs of two $G$-ends as pairs of two
+$H$-ends. For a balanced set $B$ let $s_B$ be the number of its pairs of a $G$-end and an $H$-end, and let $g_B$ be the number of its pairs of two $G$-ends. We define rational functions $q(s,g)$ of $n$, for
+$s,g\ge0$ with $s+2g\ge1$, by
+\begin{equation}\label{eq:q}
+  t(s+2g,g)=\sum_\pi\prod_{B\in\pi}q(s_B,g_B),
+\end{equation}
+where $\pi$ runs over all partitions of the set of the $s+2g$ pairs into nonempty balanced blocks. The partition with one block contributes $q(s,g)$, and all other partitions have only blocks with fewer pairs. So
+\eqref{eq:q} determines the functions $q(s,g)$ one after the other. For example, $q(1,0)=1$, $q(s,0)=0$ for $s\ge2$, $q(0,1)=-2/n$ and $q(1,1)=4/(n(n+2))$.
+
+\begin{lemma}\label{lem:order}
+For all $s,g\ge0$ with $s+2g\ge1$ the function $n^{s+2g-1}q(s,g)$ is bounded for $n\to\infty$.
+\end{lemma}
+
+\begin{proof}
+Put $\nu=n/2$ and $\eta=1/\nu$, and consider the power series
+\[
+  F(x,y)=\sum_{s,g\ge0}a_{s,g}x^sy^g,\qquad a_{s,g}=\frac{t(s+2g,g)}{s!\,(g!)^2}.
+\]
+There are $s!\,(g!)^2\prod_i\frac{1}{s_i!\,(g_i!)^2}$ ways to divide $s$ pairs of the mixed kind and $g$ pairs of each of the other two kinds into an ordered list of blocks with
+the numbers $(s_1,g_1),(s_2,g_2),\dots$, so \eqref{eq:q} says that
+\[
+  F(x,y)=\exp\Bigl(\sum_{s+2g\ge1}\frac{q(s,g)}{s!\,(g!)^2}\,x^sy^g\Bigr).
+\]
+We define
+\begin{equation}\label{eq:phi}
+  \Phi(X,Y)=\eta\log F(\nu X,\nu^2Y)=\sum_{s+2g\ge1}\frac{\nu^{s+2g-1}q(s,g)}{s!\,(g!)^2}\,X^sY^g .
+\end{equation}
+Let $\mathcal R$ be the ring of all rational functions of $\eta$ with rational coefficients that have no pole at $\eta=0$. We have to show that all coefficients of $\Phi$ belong to $\mathcal R$.
+
+By definition $t(s+2g,g)=(-1)^g\,g!\prod_{i=g-1}^{2g-2}(\nu+s+i)^{-1}$, and therefore
+\[
+  (g+1)(\nu+s+2g)(\nu+s+2g-1)\,a_{s,g+1}=-(\nu+s+g-1)\,a_{s,g}.
+\]
+Let $S=x\partial_x$ and $D=y\partial_y$, and let $L=S+2D$. These operators multiply $x^sy^g$ by $s$, by $g$ and by $s+2g$, so the recursion says that
+\[
+  (\nu+L)(\nu+L-1)\,\partial_yF+(\nu+S+D-1)F=0.
+\]
+We pass to the variables $X$ and $Y$ with $x=\nu X$ and $y=\nu^2Y$. Then $S=X\partial_X$, $D=Y\partial_Y$ and $\partial_y=\eta^2\partial_Y$, and we get
+\[
+  (1+\eta L)(1+\eta L-\eta)\,\partial_YF+\nu\bigl(1+\eta(S+D-1)\bigr)F=0.
+\]
+Now $F=\exp(\nu\Phi)$. Since $L$ is a derivation, every power series $u$ satisfies $(1+\eta L)(uF)=A(u)F$ with $A(u)=u+\eta Lu+(L\Phi)u$. We use this twice, beginning with $\partial_YF=\nu(\partial_Y\Phi)F$, and
+divide by $\nu F$. The result is
+\begin{equation}\label{eq:riccati}
+  A\bigl(A(\partial_Y\Phi)-\eta\,\partial_Y\Phi\bigr)+1-\eta+S\Phi+D\Phi=0.
+\end{equation}
+
+Let $\Phi=\sum_{g\ge0}\Phi_g(X)Y^g$. From $F(x,0)=e^x$ we get $\Phi_0=X$. Let $g\ge1$, and suppose that the coefficients of $\Phi_0,\dots,\Phi_{g-1}$ belong to $\mathcal R$. We compare the coefficients of
+$Y^{g-1}$ in \eqref{eq:riccati}. There $\Phi_g$ occurs only through the coefficient $g\Phi_g$ of $Y^{g-1}$ in $\partial_Y\Phi$. Since $L\Phi_0=X$, we get
+\[
+  g\,A_0(A_0-\eta)\Phi_g+r=0\qquad\text{with}\qquad A_0=1+X+\eta(S+2g-2),
+\]
+where $r$ is a power series in $X$ with coefficients in $\mathcal R$. The operator $A_0$ maps $\sum_kh_kX^k$ to
+\[
+  \sum_{k\ge0}\bigl((1+\eta(k+2g-2))h_k+h_{k-1}\bigr)X^k\qquad(h_{-1}=0).
+\]
+The factors $1+\eta(k+2g-2)$ have the value one at $\eta=0$, so they are invertible in $\mathcal R$. Hence $A_0$ is a bijection from $\mathcal R[[X]]$ onto itself, and it is injective on all power series in $X$ whose coefficients are rational
+functions of $\eta$. The same holds for $A_0-\eta$, with the factors $1+\eta(k+2g-3)$. So $\Phi_g=-\frac1g(A_0-\eta)^{-1}A_0^{-1}r$ has coefficients in $\mathcal R$. By induction this is true for all $g$. By \eqref{eq:phi} it means that every $\nu^{s+2g-1}q(s,g)$ has a finite limit for $\nu\to\infty$.
+\end{proof}
+
+\subsection{Connected configurations}
+
+Let $(G,H)$ be a balanced pair, and let $E$ be the edge set of $G\cup H$. We call a set $E'\subset E$ \emph{balanced} if at every vertex it has as many $G$-ends as $H$-ends. Then the $G$-edges and the
+$H$-edges in $E'$ form a balanced pair again. We write $Z(E')$ for the function \eqref{eq:Z} of this pair, and we use the words decomposable and blocked for $E'$ as well.
+
+A \emph{configuration} on $E'$ consists of a choice $M$ of a perfect matching of the ends of the edges in $E'$ at every vertex, and of a partition of the set of pairs of $M$ at $v$ into nonempty balanced blocks, for every
+vertex $v$. Its \emph{weight} is the product of $n^{c(M)}$ and the numbers $q(s_B,g_B)$ for all blocks $B$ at all vertices. By \eqref{eq:q}, $Z(E')$ is the sum of the weights of all
+configurations on $E'$. We say that a cycle of $M$ and a block are \emph{incident} if the block contains a pair through which the cycle passes. The configuration is \emph{connected} if $E'\neq\emptyset$ and the bipartite
+graph formed by the cycles and the blocks with this incidence relation is connected. Let $K(E')$ be the sum of the weights of all connected configurations on $E'$.
+
+\begin{lemma}\label{lem:partition}
+For every balanced set $E'\subset E$ we have
+\[
+  Z(E')=\sum_{\{E_1,\dots,E_r\}}K(E_1)\cdots K(E_r),
+\]
+where the sum runs over all partitions of $E'$ into nonempty balanced sets.
+\end{lemma}
+
+\begin{proof}
+Take a configuration on $E'$, and let $\Gamma_1,\dots,\Gamma_r$ be the components of the bipartite graph of its cycles and blocks. Let $E_i$ be the set of all edges on the cycles in $\Gamma_i$. Every edge lies on
+exactly one cycle, so the sets $E_i$ form a partition of $E'$. Every pair of $M$ lies in one block, and one cycle passes through it. The two are incident, so they belong to the same component. Hence the ends at a vertex $v$ of the edges in $E_i$ are exactly the
+ends in the blocks of $\Gamma_i$ at $v$. All blocks are balanced, so $E_i$ is balanced, and the cycles and blocks in $\Gamma_i$ form a connected configuration on $E_i$. Conversely, connected configurations on the parts of a partition of $E'$ into nonempty balanced sets together form a
+configuration on $E'$ with these components. The numbers of cycles add up, and the weights are multiplied.
+\end{proof}
+
+\begin{lemma}\label{lem:size}
+Let $E'\subset E$ be balanced and not empty. Then $K(E')/n$ is bounded for $n\to\infty$. If $E'$ is the edge set of an alternating circuit, then $K(E')=n$.
+\end{lemma}
+
+\begin{proof}
+Consider a connected configuration with $c$ cycles and the blocks $B_1,\dots,B_J$, and let $k_j$ be the number of pairs in $B_j$. By Lemma~\ref{lem:order} its weight is $O(n^w)$ with $w=c-\sum_j(k_j-1)$. The bipartite graph has $c+J$
+vertices. It has at most $\sum_jk_j$ edges, since every pair makes one block incident with one cycle. A connected graph with $c+J$ vertices has at least $c+J-1$ edges, so $c+J-1\le\sum_jk_j$, that is $w\le1$.
+
+If $E'$ is the edge set of an alternating circuit, then there is one $G$-end and one $H$-end at each of its vertices. So there is only one configuration. It has one cycle and at every vertex one block with one pair, it is
+connected, and its weight is $n\,q(1,0)\cdots q(1,0)=n$.
+\end{proof}
+
+\begin{lemma}\label{lem:zero}
+Suppose that $G\cup H$ has no $K_5$ minor. If $E'\subset E$ is balanced and not decomposable, then $Z(E')=0$ and $K(E')=0$.
+\end{lemma}
+
+\begin{proof}
+The graph with the edge set $E'$ has no $K_5$ minor either. By Lemma~\ref{lem:decomposable} it is blocked, and by Proposition~\ref{prop:blocked} we have $Z(E')=0$. We prove $K(E')=0$ by induction on $|E'|$. By Lemma~\ref{lem:partition},
+\[
+  0=Z(E')=K(E')+\sum K(E_1)\cdots K(E_r),
+\]
+where the sum runs over the partitions with $r\ge2$ parts. If all parts of a partition were decomposable, then $E'$ would be decomposable. So every partition has a part $E_i$ that is not decomposable, and if $r\ge2$, then
+$K(E_i)=0$ by induction. Hence $K(E')=0$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+\subsection{Part (a)}
+
+Suppose that $\PM(G,H)$ has no simple element. If $(G,H)$ is not balanced, then the mean is zero by Lemma~\ref{lem:formula}. If it is balanced, then it is not decomposable by Lemma~\ref{lem:simple}, so it is blocked by
+Lemma~\ref{lem:decomposable}, and the mean is zero by Proposition~\ref{prop:blocked}.
+
+\subsection{The leading term}
+
+Suppose that $\PM(G,H)$ has a simple element. Then the pair is balanced, and both graphs have $m=\frac12\sum_vd(v)$ edges. Let $m\ge1$. Let $N_c$ be the number of simple $M\in\PM(G,H)$ with $c(M)=c$, let
+\[
+  S(n)=\sum_cN_cn^c=\sum_{\text{simple }M\in\PM(G,H)}n^{c(M)},
+\]
+and let $c^*$ be the largest $c$ with $N_c>0$. By Lemma~\ref{lem:simple} this is the largest number of alternating circuits in a partition of $E$. By Lemmas~\ref{lem:partition} and~\ref{lem:zero},
+\[
+  Z_{G,H}(n)=\sum_{\{E_1,\dots,E_r\}}K(E_1)\cdots K(E_r),
+\]
+where the sum runs over the partitions of $E$ into nonempty decomposable sets. We divide each $E_i$ into alternating circuits and get a partition of $E$ into at least $r$ alternating circuits. So $r\le c^*$. By Lemma~\ref{lem:size} the
+partitions with $r<c^*$ contribute $O(n^{c^*-1})$. If $r=c^*$, then no $E_i$ can be divided into two or more alternating circuits, so every $E_i$ is the edge set of one alternating circuit and $K(E_i)=n$. There are $N_{c^*}$ partitions of
+this kind, and each of them contributes $n^{c^*}$. Hence
+\begin{equation}\label{eq:lead}
+  Z_{G,H}(n)=N_{c^*}n^{c^*}+O(n^{c^*-1})\qquad(n\to\infty).
+\end{equation}
+
+\subsection{The error}
+
+Let
+\[
+  D(n)=n^{2m}\,\E[p_Gp_H]-S(n)=n^{2m}Z_{G,H}(n)\prod_{v\in V}\frac1{[n]_{d(v)}}-S(n).
+\]
+We have $n^{2m}\prod_v[n]_{d(v)}^{-1}=1+O(1/n)$, because $\sum_vd(v)=2m$. So \eqref{eq:lead} gives $D(n)=O(n^{c^*-1})$. In (b) we have $\delta=D(n)/S(n)$. It remains to make the estimate uniform.
+
+We regard $D$ as a rational function of a complex variable $z$ in place of $n$. There are no loops, so $d(v)\le m$ for all $v$. The zeros of $[z]_{d(v)}$ are $0,-2,\dots,-2(d(v)-1)$. The poles of the functions
+$t(d(v),g)$ are among the numbers $-(2d(v)-2-2j)$ with $1\le j\le d(v)/2$, which lie between $-(2d(v)-4)$ and $0$. So $D$ has no poles with $|z|>2m-2$. The function $z^{1-c^*}D(z)$ is therefore holomorphic
+for $|z|>2m-2$, and it is bounded for $z\to\infty$. By the maximum principle, applied to the variable $1/z$ in the disk $|1/z|\le1/(4m)$,
+\begin{equation}\label{eq:max}
+  |n^{1-c^*}D(n)|\le\max_{|z|=4m}|z^{1-c^*}D(z)|\qquad\text{for all }n\ge4m.
+\end{equation}
+
+Let $|z|=4m$. We estimate the factors one after the other.
+
+For $0\le i\le d(v)-1\le m-1$ we have $|1+2i/z|\ge1-i/(2m)>\frac12$. At least two vertices have positive degree, so there are at most $2m-2$ factors with $i\ge1$ in the following product, and
+\[
+  \Bigl|z^{2m}\prod_{v}\frac1{[z]_{d(v)}}\Bigr|=\prod_v\prod_{i=0}^{d(v)-1}\Bigl|1+\frac{2i}z\Bigr|^{-1}\le2^{2m-2}=4^{m-1}.
+\]
+
+For $1\le j\le d(v)/2$ we have $|z+2d(v)-2-2j|\ge4m-2d(v)\ge2m\ge2j$. So $|t(d(v),g)|\le1$ for all $g\le d(v)/2$.
+
+At a vertex $v$ there are $1\cdot3\cdots(2d(v)-1)$ perfect matchings of the ends. This is a product of $d(v)$ numbers with mean $d(v)$, so it is at most $d(v)^{d(v)}\le m^{d(v)}$. Hence
+$\PM(G\cup H)$ has at most $m^{2m}$ elements. Every cycle has at least two edges, since there are no loops, so $c(M)\le m$. This gives $|Z_{G,H}(z)|\le m^{2m}(4m)^m$. There are at most
+$m^{2m}$ simple $M$, and $c(M)\le c^*$ for all of them, so $|S(z)|\le m^{2m}(4m)^{c^*}$.
+
+We put this together. Since $c^*\ge1$,
+\[
+  |z^{1-c^*}D(z)|\le4^{m-1}m^{2m}(4m)^m+m^{2m}\cdot4m\le\tfrac14(16m^3)^m+\tfrac14(16m^3)^m.
+\]
+In the last step we used $4\cdot m^{2m+1}\le\frac14\cdot16^m\cdot m^{3m}$, which holds for all $m\ge1$. By \eqref{eq:max}, $|D(n)|\le\frac12(16m^3)^mn^{c^*-1}$ for $n\ge4m$. Since $S(n)\ge n^{c^*}$, we get
+\[
+  |\delta|=\frac{|D(n)|}{S(n)}\le\frac{(16m^3)^m}{2n}.
+\]
+This proves (b), with a factor $\frac12$ to spare, and completes the proof of Theorem~\ref{thm:main}. \qed
+
+\subsection{Bipartite graphs}\label{sec:bipartite}
+
+The assumption on $K_5$ minors was used in part (b) only for Lemma~\ref{lem:zero}. If $G\cup H$ is bipartite, with the classes $V_1$ and $V_2$, then this lemma is not needed, because every balanced set $E'$ is
+decomposable. To see this, direct every $G$-edge in $E'$ from $V_1$ to $V_2$ and every $H$-edge in $E'$ from $V_2$ to $V_1$. Then at every vertex the number of edges that arrive is equal to the number of edges that leave. So
+$E'$ can be divided into directed circuits, and these are alternating. Hence part (b) of Theorem~\ref{thm:main} holds for all balanced pairs with bipartite union, planar or not.
+
+\section{Proof of Theorem~\ref{thm:second}}\label{sec:second}
+
+In this section all degrees in $G$ and in $H$ are at most two, and $M\in\PM(G,H)$. In particular $(G,H)$ is balanced. We first define $s_M$, following \cite[Definitions 3.30, 3.32 and 3.35]{JP}.
+
+A visit of a cycle at a vertex $v$ uses one $G$-end and one $H$-end at $v$, so all cycles together visit $v$ at most twice. Suppose that the cycle $C$ visits $v$ twice. The two visits divide $C$ into two closed walks from $v$ to $v$, which we call the
+two \emph{loops} of $C$ at $v$. The last edge of each loop is matched at $v$ with the first edge of the other loop. So if the first and the last edge of one loop are both $G$-edges, then the first and the last edge of the other loop are both
+$H$-edges. Let $\mathrm{gg}(M)$ be the set of all vertices $v$ of this kind, for all cycles of $M$. Two vertices $v$ and $w$ that are both visited twice by the same cycle \emph{cross} if each of the two loops at $v$ contains one of
+the two visits at $w$. This relation is symmetric. Then
+\[
+  s_M=\sum_S(-1)^{|S|},
+\]
+where $S$ runs over all subsets of $\mathrm{gg}(M)$ in which no two vertices cross.
+
+\begin{proof}[Proof of Theorem~\ref{thm:second}]
+Let $C_1,\dots,C_k$ be the cycles of $M$, so $k=c(M)$. A vertex of $\mathrm{gg}(M)$ is visited by one cycle only, and vertices of different cycles do not cross. So $s_M=s(C_1)\cdots s(C_k)$, where $s(C)$ is the same sum over the subsets of
+$\mathrm{gg}(M)$ whose vertices are visited by $C$. We claim that $s(C)=0$ if the edge set of $C$ is not decomposable. Suppose that this is shown, and let $s_M\ne0$. Then the edge set of every $C_i$ can be divided into alternating circuits,
+at least one for every $i$. Together they are a partition of the edge set of $G\cup H$, and the simple $M'$ that belongs to it by Lemma~\ref{lem:simple} has $c(M')\ge k$ and the additional property in the theorem.
+
+To prove the claim, let $E'$ be the edge set of a cycle $C$, and suppose that $E'$ is not decomposable. The set $E'$ is balanced, because $M$ joins $G$-ends with $H$-ends, and it gives a graph without a $K_5$ minor. By Lemma~\ref{lem:decomposable} it is blocked.
+So there are a set $X$ of vertices, a vertex $v\in X$ and a set $P$, say the set of all $G$-edges in $E'$ at $v$, with $|P\cap\partial X|>\frac12|\partial X|$, where $\partial X$ is formed in $E'$. The closed walk $C$ uses every edge of $E'$ once, so
+$|\partial X|$ is even. It is not zero, so $|\partial X|\ge2$ and $|P\cap\partial X|\ge2$. On the other hand $|P|\le2$. Hence $|P\cap\partial X|=2$, $|\partial X|=2$ and $\partial X=P=\{e,e'\}$.
+
+So $C$ has two $G$-ends at $v$ and visits $v$ twice, and it passes between $X$ and its complement only along $e$ and $e'$. One loop of $C$ at $v$ therefore begins and ends with the edges $e$ and $e'$, and all its vertices except $v$ are outside $X$. All vertices of the
+other loop are in $X$. Hence $v\in\mathrm{gg}(M)$, and $v$ does not cross any other vertex. If we add $v$ to a set $S$ that does not contain it, or remove it from a set $S$ that contains it, then we get a pairing of the sets in the sum $s(C)$ in which the signs in each pair
+are opposite. So $s(C)=0$. If $P$ consists of $H$-edges, the argument is the same, and the first and the last edge of the second loop are $G$-edges.
+\end{proof}
+
+\section{Small dimensions}
+
+\begin{proposition}\label{prop:small}
+Let $G$ and $H$ be multigraphs on $V$ without loops, with $m$ edges each and with $d_G(v)=d_H(v)=d(v)\ge1$ for all $v\in V$. The graph $G\cup H$ need not be planar.
+\begin{enumerate}
+\item[(a)] For $n=2$ the mean $\E[p_Gp_H]$ is $4^{-m}$ times the number of maps $s:V\to\{1,-1\}$ with $s(u)\ne s(v)$ for every edge $uv$ of $G\cup H$.
+\item[(b)] For $n=4$ it is equal to $W^2/\bigl(4^m\prod_v(d(v)+1)\bigr)$ for some real number $W$.
+\end{enumerate}
+So in these two dimensions $\E[p_Gp_H]\ge0$ for all $G$ and $H$.
+\end{proposition}
+
+\begin{proof}
+(a) We identify $\R^2$ with the complex plane and write $z_v$ for the complex number $\omega_v$ and $\bar z_v=z_v^{-1}$ for its conjugate. A homogeneous polynomial of degree $d\ge1$ on $\R^2$ is a combination of the functions $z^j\bar z^{d-j}$. For $0<j<d$ these are multiples of $|z|^2$, so
+the harmonic part keeps only $z^d$ and $\bar z^d$. We expand the product of the factors $\langle\omega_u,\omega_v\rangle=\frac12(z_u\bar z_v+\bar z_uz_v)$ over the edges $uv$ of $G$. In the harmonic part at $v$ only the terms survive in which all factors at $v$
+are $z_v$ or all are $\bar z_v$. Hence $p_G=2^{-m}\sum_s\prod_vz_v^{s(v)d(v)}$, where $s:V\to\{1,-1\}$ runs over the maps with $s(u)\ne s(v)$ for all edges $uv$ of $G$. The same holds for $H$. The mean of a product of two such terms for $s$ and $s'$ is one if
+$s'=-s$ and zero otherwise. So $\E[p_Gp_H]$ is $4^{-m}$ times the number of maps $s$ that take different values at the ends of every edge of $G$ and of every edge of $H$.
+
+(b) For $x\in\R^4$ let
+\[
+  g(x)=\begin{pmatrix}x_1+ix_2&x_3+ix_4\\-x_3+ix_4&x_1-ix_2\end{pmatrix},\qquad J=\begin{pmatrix}0&1\\-1&0\end{pmatrix}.
+\]
+Then $\det g(x)=|x|^2$, the map $g$ takes the uniform distribution on the unit sphere to the invariant distribution on $SU(2)$, and $\overline{g(x)}=Jg(x)J^{-1}$. The inner product is $\langle x,y\rangle=\frac12\sum_{a,b}g(x)_{ab}\overline{g(y)_{ab}}$, so
+\begin{equation}\label{eq:spin}
+  \langle x,y\rangle=\tfrac12\sum_{a,a',b,b'}J_{aa'}J_{bb'}\,g(x)_{ab}\,g(y)_{a'b'}.
+\end{equation}
+Let $\Pi_d$ be the projection of $(\mathbb C^2)^{\otimes d}$ onto the symmetric tensors. It is a real symmetric matrix and commutes with $g^{\otimes d}$ for every $2\times2$ matrix $g$. We claim that the harmonic part of $\prod_{i=1}^dg(x)_{a_ib_i}$ is the entry of $\Pi_dg(x)^{\otimes d}\Pi_d$ in the row
+$(a_1,\dots,a_d)$ and the column $(b_1,\dots,b_d)$. This entry is the average of the products $\prod_ig(x)_{a_ib_{\kappa(i)}}$ over all permutations $\kappa$. If we exchange two of the column indices, the product changes by a multiple of a $2\times2$ minor of $g(x)$, which is zero or $\pm\det g(x)$.
+So the difference between $\prod_ig(x)_{a_ib_i}$ and the average is a multiple of $|x|^2$. The average is harmonic: up to a constant factor it is a coefficient of the polynomial $(\xi^{\mathsf T}g(x)\zeta)^d$ in the variables $\xi,\zeta\in\mathbb C^2$, and $\xi^{\mathsf T}g(x)\zeta$ is a linear form in $x$ whose
+coefficients
+\[
+  \xi_1\zeta_1+\xi_2\zeta_2,\quad i(\xi_1\zeta_1-\xi_2\zeta_2),\quad\xi_1\zeta_2-\xi_2\zeta_1,\quad i(\xi_1\zeta_2+\xi_2\zeta_1)
+\]
+have squares with the sum $4\xi_1\zeta_1\xi_2\zeta_2-4\xi_1\zeta_2\xi_2\zeta_1=0$.
+
+The matrices $\gamma=\Pi_dg^{\otimes d}\Pi_d$ with $g\in SU(2)$ form the irreducible representation of dimension $d+1$. Let $\Theta_d=\Pi_dJ^{\otimes d}$, which is a real matrix. From the orthogonality relations for the entries of $\gamma$ and from $\overline g=JgJ^{-1}$ we get
+\[
+  \E\bigl[\gamma_{\mathbf a\mathbf b}\gamma_{\mathbf a'\mathbf b'}\bigr]=\frac1{d+1}(\Theta_d)_{\mathbf a\mathbf a'}(\Theta_d)_{\mathbf b\mathbf b'}
+\]
+for a random $g\in SU(2)$ and all rows $\mathbf a,\mathbf a'$ and columns $\mathbf b,\mathbf b'$. Now we expand all $2m$ inner products in $p_Gp_H$ by \eqref{eq:spin}, take the harmonic parts, and average over all vectors. Every end carries a row index and a column index. An edge contributes
+$\frac12J_{aa'}J_{bb'}$, and a vertex $v$ contributes $1/(d(v)+1)$ times an entry of $\Theta_{d(v)}$ for the row indices and the corresponding entry for the column indices. So the mean is the product of the constants $\frac12$ and $1/(d(v)+1)$ and of two equal factors, a sum over all row indices and the same sum over all column
+indices. This sum is a real number $W$.
+\end{proof}
+
+For $n=3$ the mean can be negative for planar $G\cup H$, by \eqref{eq:kfour}. We do not know whether this happens in other dimensions. Among all pairs with planar union, at most five vertices and at most five edges in each of the graphs it does not (Section~\ref{sec:computations}).
+
+\begin{question}
+Is $\E[p_Gp_H]\ge0$ for all $n\ge4$ if $G\cup H$ is planar?
+\end{question}
+
+\section{Computations}\label{sec:computations}
+
+The proofs do not use a computer. Two programs in the ancillary files test the statements on small cases with exact arithmetic. They are written in Python, need no other packages, and run for about ten seconds each.
+
+\begin{itemize}
+\item \file{verify.py} works from the definitions. It computes $\E[p_Gp_H]$ from \eqref{eq:pG} in coordinates for ten pairs in small dimensions, 17 cases in all, and compares the result with Lemma~\ref{lem:formula}. It confirms the values for $K_5$, for the two graphs with $K_5$ minors and
+for Example 3.25 in \cite{JP}, formula \eqref{eq:kfour}, and the example after Conjecture~\ref{conj:second}. Then it lists all balanced pairs with at most five vertices, none of them isolated, and at most five edges in each graph. Up to isomorphism and exchange of $G$ and $H$ there are 160. Of these, 148 are decomposable, and the leading term and the bound
+in Theorem~\ref{thm:main}(b) are tested for them. Another 11 pairs are blocked and have mean zero. The last one is the pair with the union $K_5$. For all pairs except this one the mean is nonnegative for every $n\ge4$, and in five cases it is negative for $n=3$. For the pairs with all degrees at most two in $G$ and
+in $H$, again without the last one, the program tests Theorem~\ref{thm:second} for all 479 elements of the sets $\PM(G,H)$, and 317 of them have $s_M\ne0$. It also tests Lemma~\ref{lem:order} for $s+2g\le8$ and Lemmas~\ref{lem:partition} and~\ref{lem:zero} for all 64 balanced sets of edges in six examples.
+\item \file{second\_check.py} shares no code with the first program and uses other methods. It removes the vertices one after the other, which allows larger graphs, and looks for partitions into alternating circuits directly. It recomputes the means of the examples and of the 160 pairs for a few values of $n$. For
+200 random planar pairs with up to nine vertices and 20 edges it tests the leading term in Theorem~\ref{thm:main}(b) at one large value of $n$, or, if there is no partition into alternating circuits, that the mean is zero for four values of $n$. For 100 random
+bipartite pairs it tests the leading term. It does not test the error bound.
+\end{itemize}
+
+\subsection*{Acknowledgments}
+The examples, the proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes full responsibility for the contents.
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{CFS}
+G. Chen, F. Folz, and S. Shan, Sharp bounds for the Overfull Conjecture in graphs and multigraphs, preprint, version 3, 2026.
+\href{https://arxiv.org/abs/2611.32763}{arXiv:2611.32763}.
+
+\bibitem{DX}
+F. Dai and Y. Xu, \emph{Approximation Theory and Harmonic Analysis on Spheres and Balls}, Springer, New York, 2013.
+
+\bibitem{FZ}
+G. Fan and C.-Q. Zhang, Circuit decompositions of Eulerian graphs, \emph{J. Combin. Theory Ser. B} \textbf{78} (2000), 1-23.
+\href{https://doi.org/10.1006/jctb.1999.1923}{doi:10.1006/jctb.1999.1923}.
+
+\bibitem{FF}
+H. Fleischner and A. Frank, On circuit decomposition of planar Eulerian graphs, \emph{J. Combin. Theory Ser. B} \textbf{50} (1990), 245-253.
+\href{https://doi.org/10.1016/0095-8956(90)90080-J}{doi:10.1016/0095-8956(90)90080-J}.
+
+\bibitem{Jones}
+C. Jones, \emph{Symmetrized Fourier Analysis of Convex Relaxations for Combinatorial Optimization Problems}, Ph.D. thesis, University of Chicago, 2022.
+\href{https://doi.org/10.6082/uchicago.4750}{doi:10.6082/uchicago.4750}.
+
+\bibitem{JP}
+C. Jones and A. Potechin, Almost-orthogonal bases for inner product polynomials, \emph{13th Innovations in Theoretical Computer Science Conference (ITCS 2022)}, LIPIcs \textbf{215}, 89:1-89:21.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2022.89}{doi:10.4230/LIPIcs.ITCS.2022.89}. The numbers of statements and sections refer to the full version, \href{https://arxiv.org/abs/2107.00216v2}{arXiv:2107.00216v2}.
+
+\bibitem{LTS}
+\emph{Left to Solve}, problem arxiv-2107.00216, \url{https://lefttosolve.com/p/arxiv-2107.00216}, with pull requests 61322 and 61357 of the user marcusbuffett and issue 143992 in
+\url{https://github.com/lefttosolve2/open-math-agents}, 2026.
+
+\bibitem{MR}
+C. Moore and A. Russell, Circuit partitions and \#P-complete products of inner products, preprint, 2010.
+\href{https://arxiv.org/abs/1001.2314}{arXiv:1001.2314}.
+
+\end{thebibliography}
+
+\end{document}
